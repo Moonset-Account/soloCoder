@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  WAREHOUSE
+  EXECUTOR
+}
+
+enum BatchStatus {
+  AVAILABLE
+  LOW_STOCK
+  EXPIRED
+  DEPLETED
+  RESERVED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  role      UserRole @default(EXECUTOR)
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  batches   Batch[]
+}
+
+model Reagent {
+  id              String    @id @default(uuid())
+  name            String
+  category        String
+  unit            String
+  minThreshold    Int       @default(10)
+  maxThreshold    Int       @default(100)
+  unitPrice       Float
+  supplier        String?
+  description     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  batches         Batch[]
+  alternatives    Replacement[] @relation("ReagentReplacement")
+}
+
+model Batch {
+  id              String      @id @default(uuid())
+  reagentId       String
+  batchNumber     String
+  quantity        Int
+  status          BatchStatus @default(AVAILABLE)
+  productionDate  DateTime?
+  expiryDate      DateTime?
+  receivedDate    DateTime    @default(now())
+  location        String?
+  createdBy       String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  reagent         Reagent     @relation(fields: [reagentId], references: [id])
+  creator         User?       @relation(fields: [createdBy], references: [id])
+  stockLogs         StockLog[]
+}
+
+model StockLog {
+  id              String    @id @default(uuid())
+  batchId         String
+  type            String
+  quantity        Int
+  reason          String?
+  operator        String?
+  createdAt       DateTime  @default(now())
+  batch           Batch     @relation(fields: [batchId], references: [id])
+}
+
+model Replacement {
+  id              String    @id @default(uuid())
+  reagentId       String
+  alternativeId  String
+  reason          String?
+  createdAt       DateTime  @default(now())
+  reagent         Reagent   @relation("ReagentReplacement", fields: [reagentId], references: [id])
+  alternative Reagent   @relation(fields: [alternativeId], references: [id])
+}
+
+model Alert {
+  id              String    @id @default(uuid())
+  type            String
+  reagentId       String?
+  batchId         String?
+  message         String
+  level           String
+  isRead          Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  resolvedAt      DateTime?
+}
