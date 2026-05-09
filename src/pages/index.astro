@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="琴行课程管理系统 - 首页">
+  <div class="page-header">
+    <h1>🎵 琴行课程管理系统</h1>
+    <p>欢迎使用小型琴行课程消课与剩余课时查询系统</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+    <div class="card">
+      <div class="card-header">
+        <h2>🎛️ 管理端功能</h2>
+      </div>
+      <div class="card-body">
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <a href="/checkin" class="btn btn-primary" style="justify-content: flex-start;">
+            <span style="margin-right: 0.5rem;">📋</span>
+            报名签到与流程处理
+          </a>
+          <a href="/stats" class="btn btn-secondary" style="justify-content: flex-start;">
+            <span style="margin-right: 0.5rem;">📊</span>
+            出勤统计与运营反馈
+          </a>
+        </div>
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gray-200);">
+          <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.5rem;">
+            管理端功能：
+          </p>
+          <ul style="font-size: 0.875rem; color: var(--gray-600); padding-left: 1.25rem; margin: 0;">
+            <li>课程报名管理（名额控制）</li>
+            <li>学员签到核验</li>
+            <li>出勤状态追踪</li>
+            <li>出勤率统计分析</li>
+            <li>按课程类型查看数据</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>👤 学员端功能</h2>
+      </div>
+      <div class="card-body">
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+          <a href="/student" class="btn btn-success" style="justify-content: flex-start;">
+            <span style="margin-right: 0.5rem;">🔍</span>
+            查询我的剩余课时
+          </a>
+        </div>
+        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--gray-200);">
+          <p style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.5rem;">
+            学员端功能：
+          </p>
+          <ul style="font-size: 0.875rem; color: var(--gray-600); padding-left: 1.25rem; margin: 0;">
+            <li>手机号快速查询</li>
+            <li>查看剩余课时</li>
+            <li>课程记录历史</li>
+            <li>出勤状态查看</li>
+          </ul>
+          <div style="margin-top: 1rem; padding: 0.75rem; background: var(--gray-50); border-radius: var(--border-radius);">
+            <p style="font-size: 0.75rem; color: var(--gray-500); margin-bottom: 0.25rem;">
+              示例手机号（可用于测试）：
+            </p>
+            <p style="font-size: 0.75rem; color: var(--gray-600); margin: 0;">
+              13800138001（张明）<br/>
+              13800138002（李华）<br/>
+              13800138003（王芳）
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>📋 功能模块</h2>
+      </div>
+      <div class="card-body">
+        <div class="timeline">
+          <div class="timeline-item success">
+            <div class="time">模块一</div>
+            <div class="title">名额控制与签到核验</div>
+            <div class="description">
+              课程容量限制、学员报名管理、实时签到状态、移动端快捷操作
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="time">模块二</div>
+            <div class="title">出勤统计与补录补约</div>
+            <div class="description">
+              出勤率统计、按课程类型分析、数据可视化、多视图切换
+            </div>
+          </div>
+          <div class="timeline-item warning">
+            <div class="time">特点</div>
+            <div class="title">技术亮点</div>
+            <div class="description">
+              加载/空/错误状态处理、表单校验、响应式设计、图表联动
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  view?: 'admin' | 'student';
+}
+
+const { title, description = '琴行课程管理系统', view = 'admin' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<title>{title}</title>
+	</head>
+	<body>
+		<nav class="navbar">
+			<div class="navbar-inner">
+				<a href="/" class="navbar-brand">
+					<span class="logo">🎵</span>
+					<span>琴行课程管理系统</span>
+				</a>
+				{view === 'admin' ? (
+					<div class="navbar-links">
+						<a href="/checkin" class={Astro.url.pathname === '/checkin' ? 'active' : ''}>📋 报名签到</a>
+						<a href="/stats" class={Astro.url.pathname === '/stats' ? 'active' : ''}>📊 出勤统计</a>
+						<a href="/student">👤 学员查询</a>
+					</div>
+				) : (
+					<div class="navbar-links">
+						<a href="/student" class={Astro.url.pathname === '/student' ? 'active' : ''}>🔍 我的课时</a>
+						<a href="/">🏠 首页</a>
+					</div>
+				)}
+			</div>
+		</nav>
+		<main class="app-container">
+			<slot />
+		</main>
+	</body>
+</html>
