@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.output/
+.sqlite.db
+.sqlite.db-journal
+.env.local
+.env.*.local
+.tanstack/
+drizzle/
+*.log
+.DS_Store
