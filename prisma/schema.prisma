@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  name         String
+  role         String
+  password     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  receipts     Receipt[]
+  stockChanges StockChange[]
+}
+
+model Material {
+  id              String       @id @default(cuid())
+  code            String       @unique
+  name            String
+  category        String
+  unit            String
+  unitPrice       Float
+  safetyStock     Int          @default(0)
+  maxStock        Int          @default(0)
+  description     String?
+  alternativeIds  String       @default("[]")
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  batches         Batch[]
+  stock           Stock?
+  receipts        ReceiptItem[]
+  stockChanges    StockChange[]
+  alerts          Alert[]
+}
+
+model Batch {
+  id             String   @id @default(cuid())
+  batchNo        String   @unique
+  materialId     String
+  material       Material @relation(fields: [materialId], references: [id])
+  quantity       Int
+  remainingQty   Int
+  inboundDate    DateTime
+  expiryDate     DateTime?
+  supplier       String?
+  status         String   @default("IN_STOCK")
+  location       String?
+  remark         String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  receiptItems   ReceiptItem[]
+  stockChanges   StockChange[]
+  alerts         Alert[]
+}
+
+model Stock {
+  id           String   @id @default(cuid())
+  materialId   String   @unique
+  material     Material @relation(fields: [materialId], references: [id])
+  totalQty     Int      @default(0)
+  availableQty Int      @default(0)
+  reservedQty  Int      @default(0)
+  lastCountAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Receipt {
+  id            String   @id @default(cuid())
+  receiptNo     String   @unique
+  title         String
+  operatorId    String
+  operator      User     @relation(fields: [operatorId], references: [id])
+  department    String
+  machineNo     String?
+  purpose       String?
+  status        String   @default("DRAFT")
+  totalQuantity Int      @default(0)
+  submitTime    DateTime?
+  approveTime   DateTime?
+  completeTime  DateTime?
+  rejectReason  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  items         ReceiptItem[]
+}
+
+model ReceiptItem {
+  id         String  @id @default(cuid())
+  receiptId  String
+  receipt    Receipt @relation(fields: [receiptId], references: [id])
+  materialId String
+  material   Material @relation(fields: [materialId], references: [id])
+  batchId    String?
+  batch      Batch?   @relation(fields: [batchId], references: [id])
+  requestedQty Int
+  actualQty  Int?
+  unitPrice  Float
+  remark     String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model StockChange {
+  id          String   @id @default(cuid())
+  materialId  String
+  material    Material @relation(fields: [materialId], references: [id])
+  batchId     String?
+  batch       Batch?   @relation(fields: [batchId], references: [id])
+  changeType  String
+  quantity    Int
+  beforeQty   Int
+  afterQty    Int
+  operatorId  String
+  operator    User     @relation(fields: [operatorId], references: [id])
+  receiptId   String?
+  remark      String?
+  createdAt   DateTime @default(now())
+}
+
+model Alert {
+  id         String   @id @default(cuid())
+  type       String
+  level      String
+  materialId String
+  material   Material @relation(fields: [materialId], references: [id])
+  batchId    String?
+  batch      Batch?   @relation(fields: [batchId], references: [id])
+  title      String
+  message    String
+  value      Float?
+  threshold  Float?
+  isRead     Boolean  @default(false)
+  isResolved Boolean  @default(false)
+  resolvedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

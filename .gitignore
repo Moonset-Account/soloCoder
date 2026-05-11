@@ -1,0 +1,7 @@
+node_modules
+build
+.vite
+.DS_Store
+.prisma
+*.db
+*.db-journal
