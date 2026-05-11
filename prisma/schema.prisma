@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  role      String   @default("STAFF")
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  measurements Measurement[]
+  sessions     Session[]
+  alerts       Alert[]
+
+  @@map("users")
+}
+
+model Member {
+  id             String   @id @default(cuid())
+  name           String
+  gender         String?
+  birthDate      DateTime?
+  phone          String?
+  email          String?
+  notes          String?
+  totalSessions  Int      @default(0)
+  usedSessions   Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  measurements Measurement[]
+  sessions     Session[]
+  alerts       Alert[]
+
+  @@map("members")
+}
+
+model Measurement {
+  id          String   @id @default(cuid())
+  memberId    String
+  userId      String
+  heightCm    Float
+  weightKg    Float
+  bodyFatPct  Float?
+  muscleMass  Float?
+  waterPct    Float?
+  bmr         Float?
+  bmi         Float?
+  waistCm     Float?
+  hipCm       Float?
+  chestCm     Float?
+  armCm       Float?
+  thighCm     Float?
+  notes       String?
+  status      String   @default("COMPLETED")
+  measuredAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("measurements")
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  memberId    String
+  userId      String
+  trainerName String
+  sessionType String?
+  notes       String?
+  status      String   @default("SCHEDULED")
+  scheduledAt DateTime?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@map("sessions")
+}
+
+model Alert {
+  id           String   @id @default(cuid())
+  memberId     String
+  userId       String?
+  title        String
+  description  String?
+  level        String   @default("WARNING")
+  status       String   @default("OPEN")
+  metric       String?
+  oldValue     Float?
+  newValue     Float?
+  changePct    Float?
+  triggeredAt  DateTime @default(now())
+  acknowledgedAt DateTime?
+  resolvedAt   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  member Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("alerts")
+}
