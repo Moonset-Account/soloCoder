@@ -1,0 +1,231 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  username     String        @unique
+  password     String
+  name         String
+  role         String        @default("PROCESSOR")
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  vehicles     Vehicle[]
+  valuations   Valuation[]
+  negotiations Negotiation[]
+  repairs      RepairOrder[]
+  audits       AuditLog[]
+
+  @@index([role])
+}
+
+model Vehicle {
+  id               String        @id @default(cuid())
+  plateNumber      String        @unique
+  vin              String        @unique
+  brand            String
+  model            String
+  year             Int
+  mileage          Int
+  color            String?
+  fuelType         String        @default("GASOLINE")
+  transmission     String        @default("AUTOMATIC")
+  bodyType         String?
+  firstRegisterDate DateTime?
+  purchasePrice    Decimal?
+  estimatedPrice   Decimal?
+  finalPrice       Decimal?
+  status           String        @default("PENDING_INSPECTION")
+  isAbnormal       Boolean       @default(false)
+  abnormalReason   String?
+  createdById      String
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  createdBy        User          @relation(fields: [createdById], references: [id])
+  inspections      InspectionItem[]
+  valuations       Valuation[]
+  negotiations     Negotiation[]
+  repairs          RepairOrder[]
+  expenses         Expense[]
+  audits           AuditLog[]
+
+  @@index([status])
+  @@index([isAbnormal])
+  @@index([brand, model])
+  @@index([createdAt])
+}
+
+model InspectionItem {
+  id              String     @id @default(cuid())
+  vehicleId       String
+  category        String
+  name            String
+  description     String?
+  condition       String     @default("GOOD")
+  estimatedCost   Decimal?
+  notes           String?
+  imageUrls       String
+  version         Int        @default(1)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  vehicle         Vehicle    @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId])
+  @@index([category])
+}
+
+model Valuation {
+  id              String     @id @default(cuid())
+  vehicleId       String
+  createdById     String
+  basePrice       Decimal
+  inspectionDeduction Decimal
+  marketAdjustment  Decimal
+  additionalNotes String?
+  proposedPrice   Decimal
+  status          String     @default("PENDING")
+  reviewedById    String?
+  reviewComment   String?
+  version         Int        @default(1)
+  isLatest        Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  vehicle         Vehicle    @relation(fields: [vehicleId], references: [id])
+  createdBy       User       @relation(fields: [createdById], references: [id])
+  factors         ValuationFactor[]
+
+  @@index([vehicleId])
+  @@index([status])
+  @@index([isLatest])
+}
+
+model ValuationFactor {
+  id              String     @id @default(cuid())
+  valuationId     String
+  factorType      String
+  factorName      String
+  description     String
+  impact          Decimal
+  impactType      String     @default("DEDUCTION")
+  valuation       Valuation  @relation(fields: [valuationId], references: [id], onDelete: Cascade)
+
+  @@index([valuationId])
+}
+
+model Negotiation {
+  id              String     @id @default(cuid())
+  vehicleId       String
+  createdById     String
+  roundNumber     Int
+  sellerAskingPrice Decimal
+  ourOfferPrice   Decimal
+  counterPrice    Decimal?
+  negotiationResult String?
+  notes           String?
+  contactName     String?
+  contactPhone    String?
+  version         Int        @default(1)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  vehicle         Vehicle    @relation(fields: [vehicleId], references: [id])
+  createdBy       User       @relation(fields: [createdById], references: [id])
+
+  @@index([vehicleId])
+  @@index([createdAt])
+}
+
+model RepairOrder {
+  id              String     @id @default(cuid())
+  vehicleId       String
+  createdById     String
+  orderNumber     String     @unique
+  description     String
+  category        String
+  estimatedCost   Decimal
+  actualCost      Decimal?
+  status          String     @default("PENDING")
+  assignedTo      String?
+  startDate       DateTime?
+  completedDate   DateTime?
+  notes           String?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  vehicle         Vehicle    @relation(fields: [vehicleId], references: [id])
+  createdBy       User       @relation(fields: [createdById], references: [id])
+  items           RepairItem[]
+
+  @@index([vehicleId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model RepairItem {
+  id              String       @id @default(cuid())
+  repairOrderId   String
+  name            String
+  description     String?
+  quantity        Int          @default(1)
+  unitPrice       Decimal
+  totalPrice      Decimal
+  isCompleted     Boolean      @default(false)
+  completedAt     DateTime?
+  notes           String?
+  createdAt       DateTime     @default(now())
+
+  repairOrder     RepairOrder  @relation(fields: [repairOrderId], references: [id], onDelete: Cascade)
+
+  @@index([repairOrderId])
+}
+
+model Expense {
+  id              String     @id @default(cuid())
+  vehicleId       String
+  expenseType     String
+  description     String
+  amount          Decimal
+  isReimbursed    Boolean    @default(false)
+  reimbursedAt    DateTime?
+  createdBy       String
+  createdAt       DateTime   @default(now())
+
+  vehicle         Vehicle    @relation(fields: [vehicleId], references: [id])
+
+  @@index([vehicleId])
+  @@index([expenseType])
+  @@index([isReimbursed])
+}
+
+model AuditLog {
+  id              String     @id @default(cuid())
+  vehicleId       String?
+  userId          String?
+  action          String
+  entityType      String
+  entityId        String
+  oldValue        String?
+  newValue        String?
+  description     String?
+  ipAddress       String?
+  createdAt       DateTime   @default(now())
+
+  vehicle         Vehicle?   @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  user            User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([vehicleId])
+  @@index([userId])
+  @@index([action])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
