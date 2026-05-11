@@ -1,0 +1,47 @@
+{
+  "name": "car-wash-system",
+  "version": "1.0.0",
+  "description": "洗车店月卡核销与施工排位大屏",
+  "main": "src/entry.ssr.tsx",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --mode ssr",
+    "build": "qwik build",
+    "build.client": "vite build",
+    "build.preview": "vite build --ssr src/entry.preview.tsx",
+    "build.types": "tsc --incremental --noEmit",
+    "deploy": "echo 'Run \"npm run qwik add\" to add adapters',
+    "dev.debug": "node --inspect-brk ./node_modules/vite/bin/vite.js --mode ssr --force",
+    "preview": "qwik build preview && vite preview",
+    "preview.static": "qwik build && sirv build/client",
+    "qwik": "qwik",
+    "start": "npm run dev",
+    "db:init": "ts-node src/lib/db/init.ts"
+  },
+  "engines": {
+    "node": "^18.17.0 || ^20.3.0 || >=21.0.0"
+  },
+  "private": true,
+  "trustedDependencies": [
+    "better-sqlite3"
+  ],
+  "devDependencies": {
+    "@builder.io/qwik": "^1.19.2",
+    "@builder.io/qwik-city": "^1.19.2",
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/eslint": "^8.56.10",
+    "@types/node": "^20.12.7",
+    "@typescript-eslint/eslint-plugin": "^7.7.0",
+    "@typescript-eslint/parser": "^7.7.0",
+    "autoprefixer": "^10.4.19",
+    "better-sqlite3": "^11.3.0",
+    "eslint": "^8.57.0",
+    "eslint-plugin-qwik": "^1.19.2",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.3",
+    "typescript": "5.4.5",
+    "undici": "*",
+    "vite": "5.2.11",
+    "vite-tsconfig-paths": "^4.3.2"
+  }
+}

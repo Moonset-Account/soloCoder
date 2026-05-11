@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/web-manifest-combined.json",
+  "name": "洗车店月卡核销系统",
+  "short_name": "洗车系统",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fff",
+  "theme_color": "#3b82f6",
+  "description": "洗车店月卡核销与施工排位大屏系统"
+}
