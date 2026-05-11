@@ -1,0 +1,33 @@
+{
+  "name": "print-shop-order-tool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vinxi dev",
+    "build": "vinxi build",
+    "start": "vinxi start",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "db:studio": "prisma studio",
+    "prisma:generate": "prisma generate"
+  },
+  "prisma": {
+    "seed": "node --import tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "5.14.0",
+    "@solidjs/meta": "0.29.4",
+    "@solidjs/router": "0.13.6",
+    "@solidjs/start": "1.0.6",
+    "solid-js": "1.8.17",
+    "vinxi": "0.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.40",
+    "prisma": "5.14.0",
+    "tsx": "4.15.6",
+    "typescript": "5.4.5",
+    "vite": "5.2.11"
+  }
+}

@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  role      String   @default("EXECUTOR")
+  email     String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tasks     Task[]
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String   @unique
+  email       String?
+  createdAt   DateTime @default(now())
+  orders      Order[]
+}
+
+model Order {
+  id              String         @id @default(cuid())
+  orderNumber     String         @unique
+  customerId      String
+  customer        Customer       @relation(fields: [customerId], references: [id])
+  title           String
+  description     String?
+  specifications  String?
+  quantity        Int
+  unitPrice       Float
+  totalPrice      Float
+  status          String         @default("PENDING")
+  priority        Int            @default(0)
+  dueDate         DateTime
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  tasks           Task[]
+  notifications   Notification[]
+  pickupInfo      PickupInfo?
+  processLogs     ProcessLog[]
+}
+
+model Task {
+  id            String   @id @default(cuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id])
+  processType   String
+  status        String   @default("PENDING")
+  assigneeId    String?
+  assignee      User?    @relation(fields: [assigneeId], references: [id])
+  estimatedTime Int      @default(0)
+  actualTime    Int      @default(0)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  sequence      Int
+}
+
+model PickupInfo {
+  id              String   @id @default(cuid())
+  orderId         String   @unique
+  order           Order    @relation(fields: [orderId], references: [id])
+  status          String   @default("PENDING")
+  notifiedAt      DateTime?
+  acknowledgedAt  DateTime?
+  pickedUpAt      DateTime?
+  pickupCode      String
+  customerNotes   String?
+  internalNotes   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ProcessLog {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  taskType  String
+  action    String
+  operator  String
+  notes     String?
+  createdAt DateTime @default(now())
+}
