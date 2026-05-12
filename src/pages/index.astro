@@ -1,17 +1,91 @@
 ---
+import { initDatabase, seedDatabase } from '../lib/db';
+import { db } from '../lib/db';
+import App from '../components/App';
 
+initDatabase();
+seedDatabase();
+
+const seats = db.prepare('SELECT * FROM seats WHERE is_active = 1 ORDER BY name').all();
+const users = db.prepare('SELECT * FROM users ORDER BY name').all();
+const today = new Date().toISOString().split('T')[0];
+const reservations = db
+  .prepare(
+    `
+  SELECT r.*, s.name as seat_name, u.name as user_name
+  FROM reservations r
+  JOIN seats s ON r.seat_id = s.id
+  JOIN users u ON r.user_id = u.id
+  WHERE r.date >= ?
+  ORDER BY r.date, r.start_time
+`
+  )
+  .all(today);
+
+const powerControls = db
+  .prepare(
+    `
+  SELECT pc.*
+  FROM power_controls pc
+  JOIN (
+    SELECT seat_id, MAX(controlled_at) as max_at
+    FROM power_controls
+    GROUP BY seat_id
+  ) latest ON pc.seat_id = latest.seat_id AND pc.controlled_at = latest.max_at
+`
+  )
+  .all();
+
+const powerStatuses: Record<number, boolean> = {};
+for (const pc of powerControls as any) {
+  powerStatuses[pc.seat_id] = pc.is_on;
+}
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>自习室预约管理系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow-lg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+          <div class="flex items-center">
+            <h1 class="text-xl font-bold text-gray-800">📚 自习室预约管理系统</h1>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="text-sm text-gray-600">当前视图：</span>
+            <select
+              id="viewMode"
+              class="px-3 py-1 border rounded-md text-sm"
+            >
+              <option value="user">用户视图</option>
+              <option value="admin">管理员视图</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <App
+        client:load
+        initialSeats={seats as any}
+        initialUsers={users as any}
+        initialReservations={reservations as any}
+        initialPowerStatuses={powerStatuses}
+      />
+    </main>
+
+    <footer class="bg-white border-t mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <p class="text-center text-sm text-gray-500">
+          自习室预约管理系统 · 座位预约 · 电源远程控制
+        </p>
+      </div>
+    </footer>
+  </body>
 </html>
