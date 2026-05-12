@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      Role     @default(WORKER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tasks     Task[]
+}
+
+model Machine {
+  id            String   @id @default(cuid())
+  name          String
+  model         String?
+  status        MachineStatus @default(IDLE)
+  maxWidth      Float
+  maxLength     Float
+  currentTaskId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  currentTask   Task?    @relation("MachineCurrentTask", fields: [currentTaskId], references: [id])
+  tasks         Task[]   @relation("MachineTasks")
+}
+
+model Material {
+  id          String   @id @default(cuid())
+  name        String
+  type        MaterialType
+  color       String
+  width       Float
+  totalLength Float
+  usedLength  Float    @default(0)
+  unit        String   @default("米")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tasks       Task[]
+}
+
+model Task {
+  id           String        @id @default(cuid())
+  taskNumber   String        @unique
+  customerName String
+  materialId   String
+  machineId    String?
+  width        Float
+  length       Float
+  quantity     Int
+  priority     Priority      @default(NORMAL)
+  status       TaskStatus    @default(PENDING)
+  orderIndex   Int           @default(0)
+  notes        String?
+  assignedToId String?
+  startedAt    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  material     Material      @relation(fields: [materialId], references: [id])
+  machine      Machine?      @relation("MachineTasks", fields: [machineId], references: [id])
+  assignedTo   User?         @relation(fields: [assignedToId], references: [id])
+  logs         TaskLog[]
+}
+
+model TaskLog {
+  id        String   @id @default(cuid())
+  taskId    String
+  action    String
+  fromStatus TaskStatus?
+  toStatus   TaskStatus?
+  userId    String?
+  notes     String?
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  WORKER
+}
+
+enum MachineStatus {
+  IDLE
+  RUNNING
+  MAINTENANCE
+  ERROR
+}
+
+enum MaterialType {
+  VINYL
+  BANNER
+  CANVAS
+  MESH
+  REFLECTIVE
+  OTHER
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  QUEUED
+  PRINTING
+  QUALITY_CHECK
+  COMPLETED
+  CANCELLED
+  ERROR
+}
