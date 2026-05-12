@@ -1,0 +1,12 @@
+.svelte-kit/
+node_modules/
+build/
+dist/
+.env
+.env.*
+!.env.example
+prisma/dev.db
+prisma/dev.db-journal
+*.db
+*.sqlite
+.DS_Store

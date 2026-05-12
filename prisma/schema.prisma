@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Client {
+  id          String    @id @default(cuid())
+  name        String
+  contact     String?
+  phone       String?
+  email       String?
+  company     String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  projects    Project[]
+  invoices    Invoice[]
+
+  @@map("clients")
+}
+
+model Project {
+  id              String          @id @default(cuid())
+  name            String
+  clientId        String
+  type            String // 短视频类型: 口播/剧情/产品展示/其他
+  status          String          @default("in_progress") // in_progress/review/completed/cancelled
+  videoDuration   Int // 视频时长(秒)
+  complexity      String // 复杂度: simple/medium/high
+  basePrice       Decimal @db.Decimal(10, 2)
+  deadline        DateTime?
+  actualCompleted DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  client          Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  invoices        Invoice[]
+  versions        VersionRecord[]
+  costItems       CostItem[]
+
+  @@map("projects")
+}
+
+model Invoice {
+  id              String        @id @default(cuid())
+  invoiceNumber   String        @unique
+  projectId       String?
+  clientId        String
+  type            String // charge:收费, refund:退款, other:其他
+  status          String        @default("pending") // pending/partial/paid/cancelled
+  amount          Decimal       @db.Decimal(10, 2)
+  paidAmount      Decimal       @default(0) @db.Decimal(10, 2)
+  discountAmount  Decimal       @default(0) @db.Decimal(10, 2)
+  issueDate       DateTime      @default(now())
+  dueDate         DateTime?
+  paidDate        DateTime?
+  note            String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  project         Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  client          Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  transactions    Transaction[]
+  alerts          Alert[]
+
+  @@map("invoices")
+}
+
+model Transaction {
+  id              String        @id @default(cuid())
+  invoiceId       String
+  type            String // income:收款, expense:支出, transfer:转账
+  amount          Decimal       @db.Decimal(10, 2)
+  paymentMethod   String // cash/transfer/wechat/alipay/other
+  transactionDate DateTime      @default(now())
+  payer           String?
+  receiver        String?
+  note            String?
+  createdAt       DateTime      @default(now())
+  invoice         Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+model CostItem {
+  id              String        @id @default(cuid())
+  projectId       String
+  category        String // material/labor/equipment/royalty/other
+  name            String
+  amount          Decimal       @db.Decimal(10, 2)
+  quantity        Int           @default(1)
+  unit            String?
+  incurredDate    DateTime      @default(now())
+  note            String?
+  createdAt       DateTime      @default(now())
+  project         Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("cost_items")
+}
+
+model VersionRecord {
+  id              String        @id @default(cuid())
+  projectId       String
+  versionNumber   String // v1.0, v1.1, etc.
+  title           String
+  description     String?
+  feedback        String?
+  status          String        @default("submitted") // submitted/feedback_needed/revised/approved
+  createdBy       String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  project         Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("version_records")
+}
+
+model Alert {
+  id              String        @id @default(cuid())
+  type            String // payment_overdue/amount_mismatch/abnormal_cost/deadline_near
+  severity        String        @default("warning") // info/warning/error
+  title           String
+  description     String?
+  invoiceId       String?
+  projectId       String?
+  isResolved      Boolean       @default(false)
+  resolvedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  invoice         Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
+  @@map("alerts")
+}
