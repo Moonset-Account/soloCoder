@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum RabbitStatus {
+  ACTIVE
+  INACTIVE
+  DECEASED
+}
+
+enum WeightStatus {
+  NORMAL
+  WARNING
+  ABNORMAL
+}
+
+enum AlertLevel {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum AlertStatus {
+  PENDING
+  ACKNOWLEDGED
+  RESOLVED
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+  VIEWER
+}
+
+model Rabbit {
+  id            String          @id @default(cuid())
+  tagNumber     String          @unique
+  name          String?
+  breed         String
+  birthDate     DateTime
+  gender        String
+  group         String?
+  expectedMinWeight Float
+  expectedMaxWeight Float
+  status        RabbitStatus    @default(ACTIVE)
+  notes         String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  
+  weightRecords WeightRecord[]
+  feedPlans     FeedPlan[]
+  
+  @@index([tagNumber])
+  @@index([group])
+  @@index([status])
+}
+
+model WeightRecord {
+  id            String        @id @default(cuid())
+  rabbitId      String
+  weight        Float
+  unit          String        @default("g")
+  convertedWeight Float
+  convertedUnit String        @default("kg")
+  recordedAt    DateTime
+  recordedBy    String
+  status        WeightStatus  @default(NORMAL)
+  isLocked      Boolean       @default(false)
+  lockedAt      DateTime?
+  lockedBy      String?
+  notes         String?
+  anomalies     String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  rabbit        Rabbit        @relation(fields: [rabbitId], references: [id], onDelete: Cascade)
+  
+  @@index([rabbitId])
+  @@index([recordedAt])
+  @@index([status])
+}
+
+model FeedPlan {
+  id            String        @id @default(cuid())
+  rabbitId      String
+  formula       String
+  dailyAmount   Float
+  unit          String        @default("g")
+  startDate     DateTime
+  endDate       DateTime?
+  isActive      Boolean       @default(true)
+  createdBy     String
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  rabbit        Rabbit        @relation(fields: [rabbitId], references: [id], onDelete: Cascade)
+  
+  @@index([rabbitId])
+  @@index([isActive])
+}
+
+model Alert {
+  id            String        @id @default(cuid())
+  rabbitId      String
+  type          String
+  level         AlertLevel
+  message       String
+  status        AlertStatus   @default(PENDING)
+  acknowledgedAt DateTime?
+  acknowledgedBy String?
+  resolvedAt    DateTime?
+  resolvedBy    String?
+  resolutionNotes String?
+  weightRecordId String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  rabbit        Rabbit        @relation(fields: [rabbitId], references: [id], onDelete: Cascade)
+  
+  @@index([rabbitId])
+  @@index([status])
+  @@index([level])
+  @@index([createdAt])
+}
+
+model User {
+  id            String        @id @default(cuid())
+  username      String        @unique
+  name          String
+  role          UserRole
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
