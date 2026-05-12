@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  importBatch           ImportBatch[]
+  auditLogs             AuditLog[]
+  resolvedExceptions    Exception[] @relation("resolvedBy")
+  reportedExceptions    Exception[] @relation("reportedBy")
+}
+
+model ImportBatch {
+  id          String   @id @default(cuid())
+  batchNumber String   @unique
+  fileName    String
+  totalCount  Int      @default(0)
+  validCount  Int      @default(0)
+  errorCount  Int      @default(0)
+  status      String   @default("PROCESSING")
+  importedBy  User?    @relation(fields: [importedById], references: [id])
+  importedById String?
+  importedAt  DateTime @default(now())
+  completedAt DateTime?
+
+  letters    LegalLetter[]
+  exceptions Exception[]
+  auditLogs  AuditLog[]
+}
+
+model LegalLetter {
+  id              String   @id @default(cuid())
+  batchId         String
+  batch           ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  referenceNumber  String
+  debtorName      String
+  debtorIdCard    String
+  debtorPhone     String
+  debtorAddress   String
+  loanAmount      Float
+  overdueDays       Int
+  interestAmount   Float
+  totalAmount     Float
+  loanContractNo String
+  lawFirm         String
+  lawyerName      String
+  status          String   @default("IMPORTED")
+  originalData   String?
+  isModified    Boolean  @default(false)
+  modifiedBy     String?
+  modifiedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  exceptions Exception[]
+}
+
+model Exception {
+  id          String   @id @default(cuid())
+  type        String
+  fieldName    String?
+  description String
+  status      String   @default("OPEN")
+  attributedTo String?
+  resolution  String?
+  resolvedAt    DateTime?
+  resolvedBy  User?    @relation("resolvedBy", fields: [resolvedById], references: [id])
+  resolvedById String?
+  batchId      String
+  batch        ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  letterId     String?
+  letter       LegalLetter? @relation(fields: [letterId], references: [id], onDelete: Cascade)
+  reportedBy   User?    @relation("reportedBy", fields: [reportedById], references: [id])
+  reportedById String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  action      String
+  entityType String
+  entityId    String
+  oldValues   String?
+  newValues   String?
+  performedBy User?    @relation(fields: [performedById], references: [id])
+  performedById String?
+  batchId     String?
+  batch       ImportBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  ipAddress   String?
+  userAgent  String?
+  createdAt   DateTime @default(now())
+}
