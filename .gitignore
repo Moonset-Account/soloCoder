@@ -1,0 +1,8 @@
+node_modules
+dist
+.output
+*.db
+*.db-journal
+drizzle
+.env
+.DS_Store
