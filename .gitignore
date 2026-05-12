@@ -1,0 +1,32 @@
+# Build outputs
+dist
+node_modules
+build
+.output
+*.log
+tmp
+
+# Qwik City
+.qwik
+.server
+.client
+.vite
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ENV
+.env
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.sqlite
