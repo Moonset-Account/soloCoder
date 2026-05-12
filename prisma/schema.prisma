@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  role             String            @default("STAFF")
+  password         String
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  stockChangeLogs  StockChangeLog[]
+  wastageLogs      WastageLog[]
+}
+
+model Material {
+  id          String            @id @default(cuid())
+  name        String
+  sku         String            @unique
+  category    String
+  unit        String
+  minStock    Float             @default(0)
+  warningDays Int               @default(7)
+  costPrice   Float
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  batches     MaterialBatch[]
+  stockLogs   StockChangeLog[]
+  wastageLogs WastageLog[]
+
+  @@index([category])
+}
+
+model MaterialBatch {
+  id             String           @id @default(cuid())
+  batchNumber    String           @unique
+  materialId     String
+  material       Material         @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  quantity       Float
+  currentQuantity Float
+  unitCost       Float
+  totalCost      Float
+  productionDate DateTime
+  expiryDate     DateTime
+  supplier       String?
+  status         String           @default("NORMAL")
+  remarks        String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  stockLogs      StockChangeLog[]
+  wastageLogs    WastageLog[]
+
+  @@index([materialId])
+  @@index([status])
+  @@index([expiryDate])
+}
+
+model StockChangeLog {
+  id          String           @id @default(cuid())
+  materialId  String
+  material    Material         @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  batchId     String?
+  batch       MaterialBatch?   @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  changeType  String
+  quantity    Float
+  unitCost    Float?
+  totalCost   Float?
+  operatorId  String?
+  operator    User?            @relation(fields: [operatorId], references: [id], onDelete: SetNull)
+  remarks     String?
+  referenceNo String?
+  createdAt   DateTime         @default(now())
+
+  @@index([materialId])
+  @@index([batchId])
+  @@index([changeType])
+  @@index([createdAt])
+}
+
+model WastageLog {
+  id          String        @id @default(cuid())
+  materialId  String
+  material    Material      @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  batchId     String?
+  batch       MaterialBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  quantity    Float
+  unitCost    Float
+  totalCost   Float
+  reason      String
+  operatorId  String?
+  operator    User?          @relation(fields: [operatorId], references: [id], onDelete: SetNull)
+  remarks     String?
+  createdAt   DateTime      @default(now())
+
+  @@index([materialId])
+  @@index([batchId])
+  @@index([reason])
+  @@index([createdAt])
+}
