@@ -1,0 +1,165 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  name      String
+  contact   String?
+  phone     String?
+  email     String?
+  address   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  orders    Order[]
+  expenses  Expense[]
+  accounts  Account[]
+
+  @@map("customers")
+}
+
+model Order {
+  id            String       @id @default(cuid())
+  orderNo       String       @unique
+  customerId    String
+  customer      Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productName   String
+  specification String
+  quantity      Int
+  paperType     String?
+  paperSize     String?
+  colorMode     String
+  status        String       @default("pending")
+  orderDate     DateTime     @default(now())
+  deliveryDate  DateTime?
+  remark        String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  impositions   Imposition[]
+  productions   Production[]
+  expenses      Expense[]
+
+  @@map("orders")
+}
+
+model Imposition {
+  id             String       @id @default(cuid())
+  orderId        String
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  impositionNo   String       @unique
+  sheetSize      String
+  sheetCount     Int
+  layoutCount    Int
+  materialCost   Float
+  laborCost      Float
+  otherCost      Float
+  totalCost      Float
+  status         String       @default("pending")
+  operator       String?
+  startTime      DateTime?
+  endTime        DateTime?
+  remark         String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  productions    Production[]
+
+  @@map("impositions")
+}
+
+model Production {
+  id             String      @id @default(cuid())
+  orderId        String
+  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  impositionId   String?
+  imposition     Imposition? @relation(fields: [impositionId], references: [id])
+  productionNo   String      @unique
+  inputQuantity  Int
+  outputQuantity Int
+  wasteQuantity  Int
+  yieldRate      Float
+  startDate      DateTime?
+  endDate        DateTime?
+  operator       String?
+  status         String      @default("in_progress")
+  remark         String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@map("productions")
+}
+
+model Expense {
+  id             String     @id @default(cuid())
+  expenseNo      String     @unique
+  orderId        String?
+  order          Order?     @relation(fields: [orderId], references: [id])
+  customerId     String?
+  customer       Customer?  @relation(fields: [customerId], references: [id])
+  type           String
+  category       String
+  amount         Float
+  description    String?
+  expenseDate    DateTime   @default(now())
+  status         String     @default("unconfirmed")
+  isVerified     Boolean    @default(false)
+  verifiedBy     String?
+  verifiedAt     DateTime?
+  remark         String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  accounts       Account[]
+
+  @@map("expenses")
+}
+
+model Account {
+  id             String     @id @default(cuid())
+  accountNo      String     @unique
+  expenseId      String?
+  expense        Expense?   @relation(fields: [expenseId], references: [id])
+  customerId     String?
+  customer       Customer?  @relation(fields: [customerId], references: [id])
+  type           String
+  amount         Float
+  paymentMethod  String?
+  transactionNo  String?
+  accountDate    DateTime   @default(now())
+  status         String     @default("pending")
+  isReconciled   Boolean    @default(false)
+  reconciledAt   DateTime?
+  operator       String?
+  remark         String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@map("accounts")
+}
+
+model Reconciliation {
+  id             String     @id @default(cuid())
+  reconciliationNo String  @unique
+  startDate      DateTime
+  endDate        DateTime
+  totalIncome    Float
+  totalExpense   Float
+  profit         Float
+  status         String     @default("draft")
+  operator       String?
+  remark         String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@map("reconciliations")
+}
